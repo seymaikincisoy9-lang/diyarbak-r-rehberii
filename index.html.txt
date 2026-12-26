@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diyarbakır 17 İlçe Gezi ve Lezzet Rehberi</title>
+    <style>
+        /* Genel Sayfa Ayarları ve Renk Paleti (Bazalt, Karpuz, Dicle ve Gün Batımı) */
+        :root {
+            --bazalt-koyu: #1e1e24;
+            --bazalt-acik: #2b2b36;
+            --karpuz-kirmizi: #e63946;
+            --karpuz-yesil: #2a9d8f;
+            --gun-batimi: #f4a261;
+            --dicle-mavi: #457b9d;
+            --arka-plan: #f4f1ea;
+            --yazi-renk: #222222;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--arka-plan);
+            color: var(--yazi-renk);
+            padding-bottom: 50px;
+        }
+
+        /* Üst Başlık (Header) */
+        header {
+            background: linear-gradient(135deg, var(--bazalt-koyu), var(--dicle-mavi), var(--karpuz-kirmizi));
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        header h1 {
+            font-size: 2.3rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Arama ve Filtreleme Alanı */
+        .kontroller {
+            max-width: 1100px;
+            margin: 25px auto;
+            padding: 0 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        #aramaKutusu {
+            flex: 1;
+            min-width: 260px;
+            padding: 12px 18px;
+            border: 2px solid var(--dicle-mavi);
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .filtre-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            background-color: var(--bazalt-acik);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .filtre-btn:hover, .filtre-btn.aktif {
+            background-color: var(--karpuz-kirmizi);
+            transform: scale(1.05);
+        }
+
+        /* İlçe Kartları Izgarası */
+        .kart-alani {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .kart {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .kart:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+        }
+
+        .kart-ust {
+            padding: 25px 20px;
+            color: white;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            position: relative;
+        }
+
+        .kart-etiket {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.3);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: normal;
+        }
+
+        .kart-govde {
+            padding: 18px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .kart-govde p {
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .detay-btn {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--karpuz-yesil);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.2s;
+        }
+
+        .detay-btn:hover {
+            background-color: #21867a;
+        }
+
+        /* Açılır Pencere (Detay Modalı) */
+        .pencere-arka {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .pencere {
+            background: white;
+            max-width: 550px;
+            width: 100%;
+            border-radius: 15px;
+            overflow: hidden;
+            animation: acilis 0.3s ease;
+        }
+
+        @keyframes acilis {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .pencere-ust {
+            padding: 20px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .kapat-btn {
+            background: rgba(255,255,255,0.25);
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .pencere-icerik {
+            padding: 25px;
+        }
+
+        .pencere-icerik h3 {
+            color: var(--karpuz-kirmizi);
+            margin: 15px 0 8px 0;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 4px;
+        }
+
+        .pencere-icerik ul {
+            padding-left: 20px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🍉 Diyarbakır 17 İlçe Rehberi</h1>
+        <p>Tarihi Mekanlar, Doğal Güzellikler ve Meşhur Lokantalar</p>
+    </header>
+
+    <div class="kontroller">
+        <input type="text" id="aramaKutusu" placeholder="İlçe, gezilecek yer veya yemek ara..." onkeyup="listele()">
+        <button class="filtre-btn aktif" onclick="kategoriSec('Tümü', this)">Tümü (17)</button>
+        <button class="filtre-btn" onclick="kategoriSec('Merkez', this)">Merkez İlçeler</button>
+        <button class="filtre-btn" onclick="kategoriSec('Tarihi', this)">Tarihi Öne Çıkanlar</button>
+        <button class="filtre-btn" onclick="kategoriSec('Doğa', this)">Doğa & Yayla</button>
+    </div>
+
+    <div class="kart-alani" id="kartAlani"></div>
+
+    <!-- Detay Penceresi -->
+    <div class="pencere-arka" id="detayPenceresi" onclick="pencereKapat(event)">
+        <div class="pencere" onclick="event.stopPropagation()">
+            <div class="pencere-ust" id="pencereBaslikAlani">
+                <h2 id="pencereIlceAdi">İlçe Adı</h2>
+                <button class="kapat-btn" onclick="pencereKapat()">×</button>
+            </div>
+            <div class="pencere-icerik">
+                <p id="pencereOzet" style="font-style: italic; color: #555; margin-bottom: 10px;"></p>
+                <h3>📍 Gezilecek Yerler</h3>
+                <ul id="pencereYerler"></ul>
+                <h3>🍽️ Meşhur Lokantalar & Lezzetler</h3>
+                <ul id="pencereLokantalar"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 17 İlçenin Verileri (Tamamen Türkçe)
+        const ilceler = [
+            {
+                ad: "Sur", kategori: "Merkez", ikon: "🏰",
+                renk: "linear-gradient(135deg, #2b2b36, #e63946)",
+                ozet: "Diyarbakır'ın tarihi kalbi, UNESCO mirası surları ve kadim kültürü.",
+                yerler: ["Diyarbakır Surları ve Hevsel Bahçeleri", "Ulu Cami", "On Gözlü Köprü", "Hasan Paşa Hanı", "Dört Ayaklı Minare"],
+                lokantalar: ["Ciğerci Xale Meheme", "Hasan Paşa Hanı Kahvaltıcıları", "Sıtki Usta Kadayıf", "Meşhur Kaburgacı Selim Amca"]
+            },
+            {
+                ad: "Bağlar", kategori: "Merkez", ikon: "🌳",
+                renk: "linear-gradient(135deg, #2a9d8f, #264653)",
+                ozet: "Şehrin en yoğun nüfuslu merkez ilçesi, canlı çarşıları ve parkları.",
+                yerler: ["Koşuyolu Parkı", "Mevlana Halit Parkı", "Sentoo Caddesi Çarşıları"],
+                lokantalar: ["Bağlar Ciğercileri", "Diyarbakır Burma Kadayıf Fırınları", "Yöresel Tava ve Kebap Salonları"]
+            },
+            {
+                ad: "Kayapınar", kategori: "Merkez", ikon: "🏙️",
+                renk: "linear-gradient(135deg, #457b9d, #1d3557)",
+                ozet: "Modern yapılaşması, geniş bulvarları ve yeni nesil kafe/restoranlarıyla öne çıkar.",
+                yerler: ["Kent Meydanı", "Park 75", "Mezopotamya Bulvarı", "Diyarbakır Kültür Park"],
+                lokantalar: ["Fırın-ci", "Tarihi Hancı Restoran", "Modern Et ve Ocakbaşı Mekanları"]
+            },
+            {
+                ad: "Yenişehir", kategori: "Merkez", ikon: "🏛️",
+                renk: "linear-gradient(135deg, #f4a261, #e76f51)",
+                ozet: "İdari merkezleri, sanat sokakları ve köklü okullarıyla şehrin buluşma noktası.",
+                yerler: ["Ofis Sanat Sokağı", "Anıt Park", "Atatürk Köşkü Çevresi"],
+                lokantalar: ["Ofis Kebap ve Ciğer Salonları", "Lezzetli Lahmacun ve Pide Fırınları", "Geleneksel Çay Evleri"]
+            },
+            {
+                ad: "Ergani", kategori: "Tarihi", ikon: "⛰️",
+                renk: "linear-gradient(135deg, #6d597a, #b56576)",
+                ozet: "İlk yerleşim yerlerinden Çayönü Höyüğü ve Makam Dağı ile tarihi bir ilçe.",
+                yerler: ["Çayönü Höyüğü", "Zülküf Peygamber Makamı", "Hilar Mağaraları", "Meryem Ana Kilisesi"],
+                lokantalar: ["Ergani Kavurma Salonları", "İlçe Merkezi Esnaf Lokantaları", "Yöresel Keşkek ve Sac Tava"]
+            },
+            {
+                ad: "Silvan", kategori: "Tarihi", ikon: "🌉",
+                renk: "linear-gradient(135deg, #3a86ff, #023e8a)",
+                ozet: "Tarihi Malabadi Köprüsü ve Hasuni Mağaraları ile kültür turizminin incisi.",
+                yerler: ["Malabadi Köprüsü", "Hasuni Mağaraları", "Silvan Ulu Cami (Selahaddin Eyyubi)"],
+                lokantalar: ["Malabadi Köprüsü Kenarı Balıkçıları", "Silvan Kebap ve Tandır Evleri"]
+            },
+            {
+                ad: "Eğil", kategori: "Tarihi", ikon: "🚤",
+                renk: "linear-gradient(135deg, #00b4d8, #0077b6)",
+                ozet: "Peygamber kabirleri, baraj gölü tekne turları ve kral mezarlarıyla eşsiz bir doğa.",
+                yerler: ["Dicle Baraj Gölü Tekne Turu", "Eğil Kalesi", "Asur Kral Mezarları", "Peygamberler Türbesi"],
+                lokantalar: ["Baraj Gölü Balık Restoranları", "Eğil Manzara Kahvaltı Salonları"]
+            },
+            {
+                ad: "Bismil", kategori: "Doğa", ikon: "🌾",
+                renk: "linear-gradient(135deg, #e9c46a, #f4a261)",
+                ozet: "Dicle Nehri kıyısında bereketli ovaları ve tarihi höyükleriyle tanınır.",
+                yerler: ["Körtiktepe Höyüğü", "Dicle Nehri Kıyısı", "Çeltik ve Pamuk Ovaları"],
+                lokantalar: ["Bismil Merkez Et Lokantaları", "Köy Kahvaltısı ve Saç Kavurma Yerleri"]
+            },
+            {
+                ad: "Çermik", kategori: "Doğa", ikon: "♨️",
+                renk: "linear-gradient(135deg, #2a9d8f, #8ab17d)",
+                ozet: "Şifalı kaplıcaları ve doğal şelalesiyle sağlık ve doğa turizminin adresi.",
+                yerler: ["Çermik Kaplıcaları", "Yabanardı (Sinek) Şelalesi", "Haburman Köprüsü", "Gelin Dağı"],
+                lokantalar: ["Kaplıca Çevresi Izgara Salonları", "Çermik Biberi ile Yapılan Yöresel Tava"]
+            },
+            {
+                ad: "Çüngüş", kategori: "Doğa", ikon: "🏞️",
+                renk: "linear-gradient(135deg, #52b788, #1b4332)",
+                ozet: "Dağların arasındaki tarihi evleri, kanyonu ve üzüm bağlarıyla huzurlu bir ilçe.",
+                yerler: ["Çüngüş Kanyonu", "Karakaya Baraj Gölü", "Tarihi Taş Evler ve Eski Sokaklar"],
+                lokantalar: ["Kanyon Manzaralı Tesisler", "Köy Ürünleri ve Ev Yemekleri"]
+            },
+            {
+                ad: "Dicle", kategori: "Doğa", ikon: "💧",
+                renk: "linear-gradient(135deg, #48cae4, #03045e)",
+                ozet: "Dicle Nehri'nin doğduğu yer, Kralkızı Barajı ve serin mesire alanlarıyla bilinir.",
+                yerler: ["Kralkızı Barajı", "Kaya Mezarları", "Dicle Kaynağı Mesire Alanı"],
+                lokantalar: ["Baraj Çevresi Alabalık Tesisleri", "İlçe Merkezi Kebapçıları"]
+            },
+            {
+                ad: "Hani", kategori: "Doğa", ikon: "🌲",
+                renk: "linear-gradient(135deg, #40916c, #2d6a4f)",
+                ozet: "Aynkebir Doğal Havuzu ve tarihi medresesi ile serin bir yayla atmosferi sunar.",
+                yerler: ["Aynkebir Doğal Havuzu", "Hatuniye Medresesi", "Hani Şelalesi"],
+                lokantalar: ["Havuz Başı Kahvaltı ve Izgara", "Yöresel Tava ve Kebap Salonları"]
+            },
+            {
+                ad: "Hazro", kategori: "Doğa", ikon: "🍃",
+                renk: "linear-gradient(135deg, #74c69d, #1b4332)",
+                ozet: "Zengin su kaynakları, yeşil doğası ve tarihi camisiyle sakin bir ilçe.",
+                yerler: ["Hazro Ulu Cami", "Kevok Mağarası", "Doğal Su Pınarları"],
+                lokantalar: ["İlçe Merkezi Esnaf Lokantaları", "Yöresel Sac Kavurma"]
+            },
+            {
+                ad: "Kocaköy", kategori: "Tarihi", ikon: "⛰️",
+                renk: "linear-gradient(135deg, #bc6c25, #606c38)",
+                ozet: "Ambar Çayı ve dağ eteklerindeki doğal güzellikleriyle öne çıkar.",
+                yerler: ["Ambar Çayı Çevresi", "Tarihi Kaya Yapıları", "Kırsal Doğa Yürüyüş Rotaları"],
+                lokantalar: ["Kocaköy Merkez Kebap ve Pide Salonları"]
+            },
+            {
+                ad: "Kulp", kategori: "Doğa", ikon: "🏔️",
+                renk: "linear-gradient(135deg, #457b9d, #264653)",
+                ozet: "Sarp dağları, şelaleleri ve dünyaca ünlü ipek kozasıyla doğa harikası.",
+                yerler: ["Taşköprü ve Kulp Şelalesi", "Kefrum Kalesi", "İpek Üretim Atölyeleri"],
+                lokantalar: ["Şelale Çevresi Balık Tesisleri", "Yöresel Kulp Balı ve Köy Kahvaltısı"]
+            },
+            {
+                ad: "Lice", kategori: "Tarihi", ikon: "🕳️",
+                renk: "linear-gradient(135deg, #8d99ae, #2b2d42)",
+                ozet: "Birkleyn Mağaraları (Dicle Tüneli) ile efsanelere konu olmuş kadim bir bölge.",
+                yerler: ["Birkleyn Mağaraları (İskender Mağarası)", "Vakıf Ahmet Bey Camii", "Lice Şelaleleri"],
+                lokantalar: ["Lice Domatesi ile Yapılan Meşhur Menemen", "Merkez Esnaf Lokantaları"]
+            },
+            {
+                ad: "Çınar", kategori: "Tarihi", ikon: "🏛️",
+                renk: "linear-gradient(135deg, #c1121f, #780000)",
+                ozet: "Roma İmparatorluğu'nun doğu sınırı Zerzevan Kalesi ve Mithras Tapınağı'na ev sahipliği yapar.",
+                yerler: ["Zerzevan Kalesi", "Mithras Tapınağı", "Göksu Barajı"],
+                lokantalar: ["Çınar Merkez Kebap Salonları", "Zerzevan Yolu Üzeri Dinlenme Tesisleri"]
+            }
+        ];
+
+        let seciliKategori = "Tümü";
+
+        function kategoriSec(kategori, buton) {
+            seciliKategori = kategori;
+            document.querySelectorAll('.filtre-btn').forEach(b => b.classList.remove('aktif'));
+            buton.classList.add('aktif');
+            listele();
+        }
+
+        function listele() {
+            const arama = document.getElementById('aramaKutusu').value.toLowerCase('tr');
+            const alan = document.getElementById('kartAlani');
+            alan.innerHTML = "";
+
+            const filtrelenmis = ilceler.filter(ilce => {
+                const kategoriUyumu = seciliKategori === "Tümü" || ilce.kategori === seciliKategori;
+                const aramaUyumu = ilce.ad.toLowerCase('tr').includes(arama) ||
+                                   ilce.ozet.toLowerCase('tr').includes(arama) ||
+                                   ilce.yerler.some(y => y.toLowerCase('tr').includes(arama)) ||
+                                   ilce.lokantalar.some(l => l.toLowerCase('tr').includes(arama));
+                return kategoriUyumu && aramaUyumu;
+            });
+
+            if (filtrelenmis.length === 0) {
+                alan.innerHTML = `<p style="grid-column: 1/-1; text-align:center; font-size:1.2rem; color:#666;">Aradığınız kritere uygun ilçe bulunamadı.</p>`;
+                return;
+            }
+
+            filtrelenmis.forEach(ilce => {
+                const kart = document.createElement('div');
+                kart.className = 'kart';
+                kart.innerHTML = `
+                    <div class="kart-ust" style="background: ${ilce.renk};">
+                        <span class="kart-etiket">${ilce.kategori}</span>
+                        <div style="font-size: 2.5rem; margin-bottom: 5px;">${ilce.ikon}</div>
+                        ${ilce.ad}
+                    </div>
+                    <div class="kart-govde">
+                        <div>
+                            <p>${ilce.ozet}</p>
+                            <p><strong>📍 Öne Çıkan:</strong> ${ilce.yerler[0]}</p>
+                            <p><strong>🍽️ Lezzet:</strong> ${ilce.lokantalar[0]}</p>
+                        </div>
+                        <button class="detay-btn" onclick="detayAc('${ilce.ad}')">Detayları Gör</button>
+                    </div>
+                `;
+                alan.appendChild(kart);
+            });
+        }
+
+        function detayAc(ilceAdi) {
+            const ilce = ilceler.find(i => i.ad === ilceAdi);
+            if (!ilce) return;
+
+            document.getElementById('pencereIlceAdi').innerText = `${ilce.ikon} ${ilce.ad}`;
+            document.getElementById('pencereBaslikAlani').style.background = ilce.renk;
+            document.getElementById('pencereOzet').innerText = ilce.ozet;
+
+            const yerlerListe = document.getElementById('pencereYerler');
+            yerlerListe.innerHTML = ilce.yerler.map(y => `<li>${y}</li>`).join('');
+
+            const lokantaListe = document.getElementById('pencereLokantalar');
+            lokantaListe.innerHTML = ilce.lokantalar.map(l => `<li>${l}</li>`).join('');
+
+            document.getElementById('detayPenceresi').style.display = 'flex';
+        }
+
+        function pencereKapat(event) {
+            if (!event || event.target.id === 'detayPenceresi' || event.target.className === 'kapat-btn') {
+                document.getElementById('detayPenceresi').style.display = 'none';
+            }
+        }
+
+        // Sayfa açıldığında tüm ilçeleri listele
+        listele();
+    </script>
+</body>
+</html>
